@@ -32,29 +32,36 @@
     </div>
     
     <script>
+        // Public API Gateway usage-plan key; this is not an authentication credential.
+        const usagePlanKey = 'JcfgWw3X9naeENbCXsPZt6hKcvTYZJCw7bU2gvJV';
+
+        async function convertRoute(link) {
+            const response = await fetch('https://1wo3wvas51.execute-api.ap-southeast-1.amazonaws.com/production/convert', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'X-Api-Key': usagePlanKey,
+                },
+                body: new URLSearchParams({ url: link })
+            });
+
+            if (response.status === 429) {
+                throw new Error('Conversion limit reached. Please try again later.');
+            }
+
+            const result = await response.json();
+            if (!response.ok) {
+                throw new Error(result.err_message || result.message || 'Conversion failed.');
+            }
+            return result;
+        }
+
         async function handleSubmit(event) {
             event.preventDefault(); // Prevent the default form submission
             const link = document.getElementById('linkInput').value;
 
             try {
-                const urlEncoded = new URLSearchParams();
-                urlEncoded.append("url", link);
-
-                // Call the endpoint using fetch
-                const response = await fetch('https://1wo3wvas51.execute-api.ap-southeast-1.amazonaws.com/production/convert', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/x-www-form-urlencoded',
-                    },
-                    body: urlEncoded
-                });
-
-                const resp = await response.json();
-
-                // Check if the response is OK (status 200-299)
-                if (!response.ok) {
-                    throw new Error(resp.err_message);
-                }
+                const resp = await convertRoute(link);
 
                 let file = new Blob([resp.content], {type: 'application/gpx+xml'});
                 let fileURL = URL.createObjectURL(file);
@@ -78,24 +85,7 @@
             const link = document.getElementById('linkInput').value;
 
             try {
-                const urlEncoded = new URLSearchParams();
-                urlEncoded.append("url", link);
-
-                // Call the endpoint using fetch
-                const response = await fetch('https://1wo3wvas51.execute-api.ap-southeast-1.amazonaws.com/production/convert', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/x-www-form-urlencoded',
-                    },
-                    body: urlEncoded
-                });
-
-                const resp = await response.json();
-
-                // Check if the response is OK (status 200-299)
-                if (!response.ok) {
-                    throw new Error(resp.err_message);
-                }
+                const resp = await convertRoute(link);
 
                 let file = new Blob([resp.content], {type: 'application/gpx+xml'});
                 let fileObject = new File([file], resp.title + '.gpx', {type: 'application/gpx+xml'});
