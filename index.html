@@ -82,7 +82,7 @@
         .field { margin-top: 1.4rem; }
         .hint { margin-top: .7rem; font-size: .9rem; color: var(--muted); }
 
-        input, select {
+        input[type="url"], select {
             display: block;
             width: 100%;
             min-height: 3rem;
@@ -164,6 +164,13 @@
                            autocomplete="off" aria-describedby="linkHint" required>
                     <p class="hint" id="linkHint">If Google Maps offers alternatives, you can preview them and choose which one to download.</p>
                 </div>
+                <div class="field">
+                    <label for="includeElevation">
+                        <input type="checkbox" id="includeElevation" aria-describedby="elevationHint">
+                        Include elevation
+                    </label>
+                    <p class="hint" id="elevationHint">Sends route coordinates to <a href="https://open-meteo.com/en/docs/elevation-api">Open-Meteo</a> for terrain elevation from Copernicus DEM.</p>
+                </div>
                 <button id="convertButton" type="submit">Convert to GPX ↓</button>
                 <p id="exportError" class="error" role="alert" hidden></p>
             </form>
@@ -190,14 +197,16 @@
         // Public API Gateway usage-plan key; this is not an authentication credential.
         const usagePlanKey = 'JcfgWw3X9naeENbCXsPZt6hKcvTYZJCw7bU2gvJV';
 
-        async function convertRoute(link) {
+        async function convertRoute(link, includeElevation) {
+            const body = new URLSearchParams({ url: link, alternatives: '1' });
+            if (includeElevation) body.set('elevation', '1');
             const response = await fetch('https://1wo3wvas51.execute-api.ap-southeast-1.amazonaws.com/production/convert', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/x-www-form-urlencoded',
                     'X-Api-Key': usagePlanKey,
                 },
-                body: new URLSearchParams({ url: link, alternatives: '1' })
+                body
             });
 
             if (response.status === 429) {
@@ -264,7 +273,10 @@
             button.textContent = 'Converting…';
             errorMessage.hidden = true;
             try {
-                const result = await convertRoute(document.getElementById('linkInput').value.trim());
+                const result = await convertRoute(
+                    document.getElementById('linkInput').value.trim(),
+                    document.getElementById('includeElevation').checked
+                );
                 if (!result.routes) {
                     downloadRoute(result);
                     return;
