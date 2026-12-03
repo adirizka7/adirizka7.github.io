@@ -1,0 +1,30 @@
+---
+layout: default
+---
+<section class="hero" aria-labelledby="intro">
+  <div class="intro">
+    <p class="eyebrow">Personal site & blog</p>
+    <h1 id="intro">Hi, I’m<br>Adi Rizka<span class="period">.</span></h1>
+    {{ content }}
+  </div>
+  <aside class="project panel" aria-labelledby="project-title">
+    <p class="eyebrow">Side project</p>
+    <h2 id="project-title">GPXify</h2>
+    <p>Turn Google Maps directions into a GPX track with elevation.</p>
+    <a class="button" href="https://gpxify.pages.dev/">Open GPXify <span aria-hidden="true">↗</span></a>
+    <p class="project-note">Looking for the converter? It moved to gpxify.pages.dev.</p>
+  </aside>
+</section>
+
+<section id="writing" class="writing" aria-labelledby="writing-title">
+  <h2 id="writing-title">Latest writing</h2>
+  <ul class="post-list">
+    {% for post in site.posts %}
+      <li class="post-preview panel">
+        <time class="eyebrow" datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: '%b %-d, %Y' }}</time>
+        <h3><a href="{{ post.url | relative_url }}">{{ post.title | escape }}</a></h3>
+        <p>{{ post.description | escape }}</p>
+      </li>
+    {% endfor %}
+  </ul>
+</section>

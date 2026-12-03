@@ -1,0 +1,7 @@
+title: Adi Rizka
+description: Notes on software, side projects, and what I learn along the way.
+url: https://adirizka7.github.io
+lang: en
+permalink: /writing/:title/
+plugins:
+  - jekyll-feed

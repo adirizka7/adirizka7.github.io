@@ -1,0 +1,13 @@
+---
+layout: default
+---
+<article class="reading">
+  <header class="article-header">
+    <a class="back-link" href="{{ '/' | relative_url }}#writing">← All writing</a>
+    <time class="eyebrow" datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: '%b %-d, %Y' }}</time>
+    <h1>{{ page.title | escape }}</h1>
+  </header>
+  <div class="prose">
+    {{ content }}
+  </div>
+</article>
